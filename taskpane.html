@@ -4,19 +4,44 @@
 <title>Payroll Templates</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <style>
-body{font:14px Segoe UI,Arial,sans-serif;margin:0;padding:10px;color:#222}
-input[type=text]{width:100%;box-sizing:border-box;padding:6px;border:1px solid #bbb;border-radius:4px;font:inherit}
+:root{--bg:#fff;--fg:#222;--muted:#666;--line:#e5e5e5;--hover:#f0f6fc;--link:#0f6cbd;--btn:#0f6cbd;
+  --field:#fff;--fieldline:#bbb;--bad:#b00020;--good:#107c10;--card:#f7f9fb;color-scheme:light}
+:root[data-theme=dark]{--bg:#1f1f1f;--fg:#f0f0f0;--muted:#aaa;--line:#3a3a3a;--hover:#2a3948;--link:#6cb8ff;--btn:#2b7fd0;
+  --field:#2b2b2b;--fieldline:#6b6b6b;--bad:#ff8a80;--good:#6ccb5f;--card:#292929;color-scheme:dark}
+body{font:14px Segoe UI,Arial,sans-serif;margin:0;padding:10px;background:var(--bg);color:var(--fg)}
+input[type=text],textarea{width:100%;box-sizing:border-box;padding:6px;border:1px solid var(--fieldline);border-radius:4px;font:inherit;background:var(--field);color:var(--fg)}
+textarea{min-height:70px;resize:vertical}
 .chips{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:3px 10px;border:1px solid #0f6cbd;border-radius:12px;background:#fff;color:#0f6cbd;cursor:pointer;font-size:12px}
-.chip.on{background:#0f6cbd;color:#fff}
-.item{padding:8px;border-bottom:1px solid #eee;cursor:pointer}
-.item:hover{background:#f0f6fc}
-.item small{color:#666;display:block}
-button.primary{background:#0f6cbd;color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
-button.link{background:none;border:0;color:#0f6cbd;cursor:pointer;padding:0;font:inherit}
+.chip{padding:3px 10px;border:1px solid var(--link);border-radius:12px;background:transparent;color:var(--link);cursor:pointer;font:inherit;font-size:12px}
+.chip.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.item{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:var(--hover)}
+.item small{color:var(--muted);display:block}
+button.primary{background:var(--btn);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:0;color:var(--link);cursor:pointer;padding:0;font:inherit}
 label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px}
-.hint{color:#666;font-size:12px}
+h3{margin:12px 0 4px}
+h4{margin:16px 0 4px;font-size:13px}
+.hint{color:var(--muted);font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0}
 #status{margin-top:10px;font-size:12px}
+.blist{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.row{display:flex;align-items:flex-start;gap:8px;margin:0;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:400;font-size:13px;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row input{margin-top:3px}
+.row small{display:block;color:var(--muted);font-size:11px}
+.seg{display:flex;border:1px solid var(--fieldline);border-radius:4px;overflow:hidden}
+.seg label{flex:1;margin:0;text-align:center;padding:6px 4px;font-weight:600;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--btn);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--link);outline-offset:-2px}
+.checks{display:flex;gap:16px}
+.checks label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;font-size:14px}
+.review{background:var(--card);border:1px dashed var(--fieldline);border-radius:4px;padding:8px;font-size:12px}
+.review ul{margin:6px 0 0;padding-left:16px}
+.review .bad{color:var(--bad)}
+.add{color:var(--good)} .rem{color:var(--bad)}
 </style></head>
 <body>
 <div id="listView">
@@ -24,9 +49,15 @@ label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px}
   <div class="chips" id="chips"></div>
   <div id="items"></div>
   <p class="hint" id="count"></p>
-  <p><button class="link" id="importBtn">Import templates (.json)</button>
-     <input type="file" id="file" accept=".json,application/json" hidden></p>
+  <div class="tools">
+    <button class="link" id="bulkBtn">Bulk To / Cc editor</button>
+    <button class="link" id="importBtn">Import templates (.json)</button>
+    <button class="link" id="exportBtn">Export templates (.json)</button>
+    <button class="link" id="themeBtn">Theme: Auto</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
+
 <div id="fillView" hidden>
   <button class="link" id="back">← All templates</button>
   <h3 id="tTitle"></h3>
@@ -34,27 +65,114 @@ label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px}
   <div id="fields"></div>
   <p><button class="primary" id="insertBtn">Insert into draft</button></p>
 </div>
+
+<div id="bulkView" hidden>
+  <button class="link" id="bulkBack">← All templates</button>
+  <h3>Bulk To / Cc editor</h3>
+  <div class="hint">Change the default To and Cc recipients of many templates at once. Nothing is saved until you click Apply.</div>
+
+  <h4>1. Templates to change</h4>
+  <input type="text" id="bq" placeholder="Filter templates…">
+  <div class="tools"><button class="link" id="bAll">Select all shown</button>
+    <button class="link" id="bNone">Clear selection</button><span class="hint" id="bSelCount"></span></div>
+  <div class="blist" id="bList" style="margin-top:6px"></div>
+
+  <h4>2. Operation</h4>
+  <div class="seg" role="radiogroup" aria-label="Operation">
+    <label><input type="radio" name="bop" value="add" checked>Add</label>
+    <label><input type="radio" name="bop" value="replace">Replace</label>
+    <label><input type="radio" name="bop" value="remove">Remove</label>
+  </div>
+  <div class="hint" id="bopHint"></div>
+
+  <h4>3. Apply to</h4>
+  <div class="checks">
+    <label><input type="checkbox" id="fTo" checked>To</label>
+    <label><input type="checkbox" id="fCc">Cc</label>
+  </div>
+
+  <h4>4. Email addresses</h4>
+  <textarea id="bAddrs" placeholder="name@example.org, other@example.org"></textarea>
+  <div class="hint">Separate with commas, semicolons, spaces or new lines.</div>
+  <div class="hint" style="margin-top:8px">Already used in your templates (click to add or remove from the box):</div>
+  <div class="chips" id="bUsed"></div>
+
+  <h4>5. Review</h4>
+  <div class="review" id="bReview"></div>
+  <p><button class="primary" id="bApply" disabled>Apply reviewed changes</button>
+     <button class="link" id="bUndo" style="margin-left:10px" hidden>Undo last bulk change</button></p>
+</div>
 <div id="status"></div>
 
 <script>
-const KEY = "payrollTemplates.v1";
+const KEY = "payrollTemplates.v1", BACKUP = "payrollTemplates.v1.backup", THEME = "payrollTemplates.theme";
 const PH = /\*{4}|\*[A-Za-z][A-Za-z0-9 ]*\*/g;   // **** or *name*
-let templates = [], tag = "All", cur = null, fields = [];
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let templates = [], meta = {}, tag = "All", cur = null, fields = [];
+let bulkSel = new Set();
 const $ = id => document.getElementById(id);
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const call = fn => new Promise((ok, no) => fn(r =>
   r.status === Office.AsyncResultStatus.Succeeded ? ok(r.value) : no(new Error(r.error.message))));
 const text = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent;
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const say = (m, bad) => { const s = $("status"); s.textContent = m; s.style.color = bad ? "#b00020" : "#107c10"; };
+const say = (m, bad) => { const s = $("status"); s.textContent = m; s.style.color = bad ? "var(--bad)" : "var(--good)"; };
+const tid = t => t.id || t.title;
+const live = () => templates.filter(t => !t.archived);
+const low = s => String(s).toLowerCase();
+const VIEWS = ["listView", "fillView", "bulkView"];
+const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); say(""); };
+
+/* ---------- theme ---------- */
+let themeMode = "auto";
+function isDarkAuto() {
+  try {
+    const bg = Office.context.officeTheme && Office.context.officeTheme.bodyBackgroundColor;
+    const m = bg && /^#?([0-9a-f]{6})$/i.exec(bg.trim());
+    if (m) {
+      const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
+    }
+  } catch (e) {}
+  return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function applyTheme() {
+  const dark = themeMode === "dark" || (themeMode === "auto" && isDarkAuto());
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  $("themeBtn").textContent = "Theme: " + themeMode[0].toUpperCase() + themeMode.slice(1);
+}
+
+/* ---------- storage ---------- */
+function load() {
+  try {
+    const o = JSON.parse(lsGet(KEY) || "[]");
+    if (Array.isArray(o)) { templates = o; meta = {}; }
+    else { templates = o.templates || []; meta = o.meta || {}; }
+  } catch (e) { templates = []; meta = {}; }
+}
+function save() {
+  if (!lsSet(KEY, JSON.stringify({ meta: meta, templates: templates }))) say("Could not save in this browser.", true);
+}
 
 Office.onReady(() => {
-  try { templates = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { templates = []; }
+  themeMode = lsGet(THEME) || "auto";
+  applyTheme();
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
+  try { Office.context.mailbox.addHandlerAsync(Office.EventType.OfficeThemeChanged, applyTheme, function () {}); } catch (e) {}
+  $("themeBtn").onclick = () => {
+    themeMode = themeMode === "auto" ? "dark" : themeMode === "dark" ? "light" : "auto";
+    lsSet(THEME, themeMode); applyTheme();
+  };
+  load();
   $("q").oninput = renderList;
   $("q").onkeydown = e => { if (e.key === "Enter") { const f = filtered()[0]; if (f) openT(f); } };
   $("importBtn").onclick = () => $("file").click();
   $("file").onchange = importFile;
-  $("back").onclick = () => { $("fillView").hidden = true; $("listView").hidden = false; say(""); };
+  $("exportBtn").onclick = exportFile;
+  $("back").onclick = () => show("listView");
   $("insertBtn").onclick = insertT;
+  initBulk();
   renderList();
 });
 
@@ -66,9 +184,11 @@ function importFile(e) {
       const d = JSON.parse(String(r.result).replace(/^﻿/, ""));
       const arr = Array.isArray(d) ? d : d.templates;
       if (!Array.isArray(arr)) throw new Error("No templates found in file");
-      templates = arr.filter(t => !t.archived && t.title && t.bodyHtml);
-      localStorage.setItem(KEY, JSON.stringify(templates));
-      say("Imported " + templates.length + " templates.");
+      templates = arr.filter(t => t.title && t.bodyHtml);
+      meta = {};
+      if (!Array.isArray(d)) Object.keys(d).forEach(k => { if (k !== "templates") meta[k] = d[k]; });
+      save();
+      say("Imported " + live().length + " templates.");
       renderList();
     } catch (err) { say("Import failed: " + err.message, true); }
   };
@@ -76,16 +196,28 @@ function importFile(e) {
   e.target.value = "";
 }
 
+function exportFile() {
+  try {
+    const out = Object.assign({}, meta, { templates: templates });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "draft-mail-templates.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    say("Exported " + templates.length + " templates.");
+  } catch (e) { say("Export failed: " + e.message, true); }
+}
+
 function filtered() {
   const q = $("q").value.trim().toLowerCase();
-  return templates
+  return live()
     .filter(t => (tag === "All" || (t.tags || []).includes(tag)) &&
       (!q || [t.title, t.shortcut, t.subject, (t.tags || []).join(" ")].join(" ").toLowerCase().includes(q)))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
 function renderList() {
-  const tags = ["All", ...new Set(templates.flatMap(t => t.tags || []))];
+  const tags = ["All", ...new Set(live().flatMap(t => t.tags || []))];
   const c = $("chips"); c.textContent = "";
   tags.forEach(g => {
     const b = document.createElement("button");
@@ -101,8 +233,8 @@ function renderList() {
     d.onclick = () => openT(t);
     box.appendChild(d);
   });
-  $("count").textContent = templates.length
-    ? list.length + " of " + templates.length + " templates"
+  $("count").textContent = live().length
+    ? list.length + " of " + live().length + " templates"
     : "No templates yet. Use Import below.";
 }
 
@@ -131,7 +263,7 @@ function openT(t) {
   $("tTitle").textContent = t.title;
   const j = a => (Array.isArray(a) ? a : []).join(", ");
   $("tMeta").textContent = [t.to && t.to.length ? "To: " + j(t.to) : "", t.cc && t.cc.length ? "Cc: " + j(t.cc) : ""].filter(Boolean).join("  |  ");
-  $("listView").hidden = true; $("fillView").hidden = false; say("");
+  show("fillView");
   if (fields.length) fields[0].input.focus();
 }
 
@@ -178,6 +310,156 @@ async function insertT() {
     }
     say("Inserted. " + added + " recipient(s) added." + note + (left ? " " + left + " blank(s) left unfilled." : ""));
   } catch (e) { say("Could not insert: " + e.message, true); }
+}
+
+/* ---------- bulk To / Cc editor ---------- */
+const HINTS = {
+  add: "Adds the addresses to each selected template. Addresses already there are skipped.",
+  replace: "Replaces the whole list with the addresses below.",
+  remove: "Removes the addresses below from each selected template."
+};
+
+function initBulk() {
+  $("bulkBtn").onclick = () => { bulkSel = new Set(); $("bq").value = ""; $("bAddrs").value = ""; renderBulk(); show("bulkView"); };
+  $("bulkBack").onclick = () => { renderList(); show("listView"); };
+  $("bq").oninput = renderBulkList;
+  $("bAll").onclick = () => { bulkShown().forEach(t => bulkSel.add(tid(t))); renderBulkList(); renderReview(); };
+  $("bNone").onclick = () => { bulkSel.clear(); renderBulkList(); renderReview(); };
+  $("bAddrs").oninput = () => { renderUsed(); renderReview(); };
+  document.querySelectorAll("input[name=bop]").forEach(r => r.onchange = renderReview);
+  $("fTo").onchange = $("fCc").onchange = renderReview;
+  $("bApply").onclick = applyBulk;
+  $("bUndo").onclick = undoBulk;
+}
+
+function bulkShown() {
+  const q = $("bq").value.trim().toLowerCase();
+  return live().filter(t => !q || [t.title, t.shortcut, (t.tags || []).join(" ")].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+function renderBulk() { renderBulkList(); renderUsed(); renderReview(); $("bUndo").hidden = !lsGet(BACKUP); }
+
+function renderBulkList() {
+  const box = $("bList"); box.textContent = "";
+  const list = bulkShown();
+  if (!list.length) { box.innerHTML = '<div class="row hint">No templates match.</div>'; }
+  list.forEach(t => {
+    const row = document.createElement("label"); row.className = "row";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = bulkSel.has(tid(t));
+    cb.onchange = () => { cb.checked ? bulkSel.add(tid(t)) : bulkSel.delete(tid(t)); renderReview(); };
+    const span = document.createElement("span"); span.textContent = t.title;
+    const sm = document.createElement("small");
+    sm.textContent = "To: " + ((t.to || []).length) + "  Cc: " + ((t.cc || []).length);
+    span.appendChild(sm);
+    row.appendChild(cb); row.appendChild(span); box.appendChild(row);
+  });
+}
+
+function parseAddrs(s) {
+  const seen = new Set(), ok = [], bad = [];
+  s.split(/[\s,;]+/).map(x => x.replace(/^[<"']+|[>"']+$/g, "")).filter(Boolean).forEach(x => {
+    if (seen.has(low(x))) return; seen.add(low(x));
+    (EMAIL.test(x) ? ok : bad).push(x);
+  });
+  return { ok: ok, bad: bad };
+}
+
+function renderUsed() {
+  const counts = {};
+  live().forEach(t => ["to", "cc"].forEach(f => (t[f] || []).forEach(a => {
+    const k = low(a); counts[k] = counts[k] || { a: a, n: 0 }; counts[k].n++;
+  })));
+  const typed = new Set(parseAddrs($("bAddrs").value).ok.map(low));
+  const box = $("bUsed"); box.textContent = "";
+  Object.values(counts).sort((x, y) => y.n - x.n || x.a.localeCompare(y.a)).forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (typed.has(low(c.a)) ? " on" : "");
+    b.textContent = c.a + " (" + c.n + ")";
+    b.onclick = () => {
+      const p = parseAddrs($("bAddrs").value);
+      const keep = p.ok.filter(x => low(x) !== low(c.a));
+      if (keep.length === p.ok.length) keep.push(c.a);
+      $("bAddrs").value = keep.concat(p.bad).join(", ");
+      renderUsed(); renderReview();
+    };
+    box.appendChild(b);
+  });
+  if (!box.children.length) box.innerHTML = '<span class="hint">None yet.</span>';
+}
+
+function bulkPlan() {
+  const op = document.querySelector("input[name=bop]:checked").value;
+  const fs = [$("fTo").checked ? "to" : null, $("fCc").checked ? "cc" : null].filter(Boolean);
+  const p = parseAddrs($("bAddrs").value);
+  const sel = live().filter(t => bulkSel.has(tid(t)));
+  const changes = [];
+  sel.forEach(t => fs.forEach(f => {
+    const old = Array.isArray(t[f]) ? t[f] : [];
+    const has = (list, a) => list.some(o => low(o) === low(a));
+    let next;
+    if (op === "add") next = old.concat(p.ok.filter(a => !has(old, a)));
+    else if (op === "remove") next = old.filter(o => !has(p.ok, o));
+    else next = p.ok.slice();
+    const added = next.filter(n => !has(old, n)), removed = old.filter(o => !has(next, o));
+    if (added.length || removed.length) changes.push({ t: t, f: f, next: next, added: added, removed: removed });
+  }));
+  return { op: op, fs: fs, p: p, sel: sel, changes: changes,
+    valid: sel.length > 0 && fs.length > 0 && p.ok.length > 0 && !p.bad.length && changes.length > 0 };
+}
+
+function renderReview() {
+  $("bSelCount").textContent = bulkSel.size + " selected";
+  const plan = bulkPlan();
+  $("bopHint").textContent = HINTS[plan.op];
+  const box = $("bReview"); box.textContent = "";
+  const line = (t, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; box.appendChild(d); };
+  if (!plan.sel.length) line("Select at least one template.");
+  else if (!plan.fs.length) line("Choose To and/or Cc.");
+  else if (!plan.p.ok.length && !plan.p.bad.length) line("Enter at least one email address.");
+  if (plan.p.bad.length) line("Not valid email addresses: " + plan.p.bad.join(", "), "bad");
+  if (plan.sel.length && plan.fs.length && plan.p.ok.length && !plan.p.bad.length) {
+    if (!plan.changes.length) line("No changes needed. Every selected template already matches.");
+    else {
+      const names = new Set(plan.changes.map(c => tid(c.t)));
+      line(names.size + " of " + plan.sel.length + " selected template(s) will change:");
+      const ul = document.createElement("ul");
+      plan.changes.slice(0, 60).forEach(c => {
+        const li = document.createElement("li");
+        li.appendChild(document.createTextNode(c.t.title + " — " + (c.f === "to" ? "To" : "Cc") + ": "));
+        c.added.forEach(a => { const s = document.createElement("span"); s.className = "add"; s.textContent = "+" + a + " "; li.appendChild(s); });
+        c.removed.forEach(a => { const s = document.createElement("span"); s.className = "rem"; s.textContent = "−" + a + " "; li.appendChild(s); });
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (plan.changes.length > 60) line("…and " + (plan.changes.length - 60) + " more.");
+    }
+  }
+  $("bApply").disabled = !plan.valid;
+}
+
+function applyBulk() {
+  const plan = bulkPlan();
+  if (!plan.valid) return;
+  lsSet(BACKUP, JSON.stringify({ meta: meta, templates: templates }));
+  plan.changes.forEach(c => { c.t[c.f] = c.next; });
+  save();
+  const n = new Set(plan.changes.map(c => tid(c.t))).size;
+  bulkSel.clear();
+  renderBulk();
+  say("Updated " + n + " template(s). Saved on this device; use Export to back up.");
+}
+
+function undoBulk() {
+  try {
+    const o = JSON.parse(lsGet(BACKUP) || "null");
+    if (!o) return;
+    templates = o.templates; meta = o.meta || {};
+    save();
+    try { localStorage.removeItem(BACKUP); } catch (e) {}
+    bulkSel.clear(); renderBulk();
+    say("Last bulk change undone.");
+  } catch (e) { say("Could not undo: " + e.message, true); }
 }
 </script>
 </body></html>
