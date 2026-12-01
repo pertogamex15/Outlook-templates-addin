@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payroll Templates</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+body{font:14px Segoe UI,Arial,sans-serif;margin:0;padding:10px;color:#222}
+input[type=text]{width:100%;box-sizing:border-box;padding:6px;border:1px solid #bbb;border-radius:4px;font:inherit}
+.chips{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border:1px solid #0f6cbd;border-radius:12px;background:#fff;color:#0f6cbd;cursor:pointer;font-size:12px}
+.chip.on{background:#0f6cbd;color:#fff}
+.item{padding:8px;border-bottom:1px solid #eee;cursor:pointer}
+.item:hover{background:#f0f6fc}
+.item small{color:#666;display:block}
+button.primary{background:#0f6cbd;color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
+button.link{background:none;border:0;color:#0f6cbd;cursor:pointer;padding:0;font:inherit}
+label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px}
+.hint{color:#666;font-size:12px}
+#status{margin-top:10px;font-size:12px}
+</style></head>
+<body>
+<div id="listView">
+  <input type="text" id="q" placeholder="Search name, shortcut, tag…" autofocus>
+  <div class="chips" id="chips"></div>
+  <div id="items"></div>
+  <p class="hint" id="count"></p>
+  <p><button class="link" id="importBtn">Import templates (.json)</button>
+     <input type="file" id="file" accept=".json,application/json" hidden></p>
+</div>
+<div id="fillView" hidden>
+  <button class="link" id="back">← All templates</button>
+  <h3 id="tTitle"></h3>
+  <div class="hint" id="tMeta"></div>
+  <div id="fields"></div>
+  <p><button class="primary" id="insertBtn">Insert into draft</button></p>
+</div>
+<div id="status"></div>
+
+<script>
+const KEY = "payrollTemplates.v1";
+const PH = /\*{4}|\*[A-Za-z][A-Za-z0-9 ]*\*/g;   // **** or *name*
+let templates = [], tag = "All", cur = null, fields = [];
+const $ = id => document.getElementById(id);
+const call = fn => new Promise((ok, no) => fn(r =>
+  r.status === Office.AsyncResultStatus.Succeeded ? ok(r.value) : no(new Error(r.error.message))));
+const text = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent;
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const say = (m, bad) => { const s = $("status"); s.textContent = m; s.style.color = bad ? "#b00020" : "#107c10"; };
+
+Office.onReady(() => {
+  try { templates = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { templates = []; }
+  $("q").oninput = renderList;
+  $("q").onkeydown = e => { if (e.key === "Enter") { const f = filtered()[0]; if (f) openT(f); } };
+  $("importBtn").onclick = () => $("file").click();
+  $("file").onchange = importFile;
+  $("back").onclick = () => { $("fillView").hidden = true; $("listView").hidden = false; say(""); };
+  $("insertBtn").onclick = insertT;
+  renderList();
+});
+
+function importFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(String(r.result).replace(/^﻿/, ""));
+      const arr = Array.isArray(d) ? d : d.templates;
+      if (!Array.isArray(arr)) throw new Error("No templates found in file");
+      templates = arr.filter(t => !t.archived && t.title && t.bodyHtml);
+      localStorage.setItem(KEY, JSON.stringify(templates));
+      say("Imported " + templates.length + " templates.");
+      renderList();
+    } catch (err) { say("Import failed: " + err.message, true); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  return templates
+    .filter(t => (tag === "All" || (t.tags || []).includes(tag)) &&
+      (!q || [t.title, t.shortcut, t.subject, (t.tags || []).join(" ")].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+function renderList() {
+  const tags = ["All", ...new Set(templates.flatMap(t => t.tags || []))];
+  const c = $("chips"); c.textContent = "";
+  tags.forEach(g => {
+    const b = document.createElement("button");
+    b.className = "chip" + (g === tag ? " on" : ""); b.textContent = g;
+    b.onclick = () => { tag = g; renderList(); };
+    c.appendChild(b);
+  });
+  const box = $("items"); box.textContent = "";
+  const list = filtered();
+  list.forEach(t => {
+    const d = document.createElement("div"); d.className = "item"; d.textContent = t.title;
+    if (t.shortcut) { const s = document.createElement("small"); s.textContent = "shortcut: " + t.shortcut; d.appendChild(s); }
+    d.onclick = () => openT(t);
+    box.appendChild(d);
+  });
+  $("count").textContent = templates.length
+    ? list.length + " of " + templates.length + " templates"
+    : "No templates yet. Use Import below.";
+}
+
+function openT(t) {
+  cur = t; fields = []; const seen = new Set(); let n = 0;
+  [t.subject || "", text(t.bodyHtml)].forEach(s => {
+    s.replace(PH, (m, off) => {
+      if (m === "****") {
+        n++;
+        const ctx = s.slice(Math.max(0, off - 30), off).replace(/\s+/g, " ").trim().slice(-22);
+        fields.push({ key: "b" + n, label: "Blank " + n + (ctx ? " (after “" + ctx + "”)" : "") });
+      } else {
+        const name = m.slice(1, -1).trim(), k = "n:" + name;
+        if (!seen.has(k)) { seen.add(k); fields.push({ key: k, label: name }); }
+      }
+      return m;
+    });
+  });
+  const f = $("fields"); f.textContent = "";
+  fields.forEach(x => {
+    const l = document.createElement("label"); l.textContent = x.label;
+    const i = document.createElement("input"); i.type = "text"; x.input = i;
+    f.appendChild(l); f.appendChild(i);
+  });
+  if (!fields.length) f.innerHTML = '<p class="hint">No blanks to fill in.</p>';
+  $("tTitle").textContent = t.title;
+  const j = a => (Array.isArray(a) ? a : []).join(", ");
+  $("tMeta").textContent = [t.to && t.to.length ? "To: " + j(t.to) : "", t.cc && t.cc.length ? "Cc: " + j(t.cc) : ""].filter(Boolean).join("  |  ");
+  $("listView").hidden = true; $("fillView").hidden = false; say("");
+  if (fields.length) fields[0].input.focus();
+}
+
+async function insertT() {
+  const item = Office.context.mailbox.item;
+  if (!item || typeof item.subject === "string") { say("Open a new message or reply first, then insert.", true); return; }
+  try {
+    let i = 0, left = 0;
+    const val = m => {
+      const k = m === "****" ? "b" + (++i) : "n:" + m.slice(1, -1).trim();
+      const x = fields.find(f => f.key === k);
+      const v = x ? x.input.value.trim() : "";
+      if (!v) left++;
+      return v;
+    };
+    const subj = (cur.subject || "").replace(PH, m => val(m) || m);
+    const body = cur.bodyHtml.replace(PH, m => { const v = val(m); return v ? esc(v) : m; });
+
+    const me = (Office.context.mailbox.userProfile.emailAddress || "").toLowerCase();
+    const skipMe = !cur.recipientPolicy || cur.recipientPolicy.excludeCurrentIdentity;
+    const addrs = a => (Array.isArray(a) ? a : String(a || "").split(/[;,]/))
+      .map(x => typeof x === "string" ? x.trim() : (x.emailAddress || x.address || ""))
+      .filter(x => x && !(skipMe && x.toLowerCase() === me));
+
+    let added = 0;
+    for (const [k, src] of [["to", cur.to], ["cc", cur.cc], ["bcc", cur.bcc]]) {
+      const have = (await call(cb => item[k].getAsync(cb))).map(r => r.emailAddress.toLowerCase());
+      const add = [...new Set(addrs(src))].filter(a => !have.includes(a.toLowerCase()));
+      if (add.length) { await call(cb => item[k].addAsync(add, cb)); added += add.length; }
+    }
+
+    const curSubj = await call(cb => item.subject.getAsync(cb));
+    let note = "";
+    if (subj) {
+      if (!curSubj.trim()) await call(cb => item.subject.setAsync(subj, cb));
+      else note = " Subject left as is.";
+    }
+    try {
+      await call(cb => item.body.setSelectedDataAsync(body + "<br>", { coercionType: Office.CoercionType.Html }, cb));
+    } catch (e) {
+      // Cursor not in the body (e.g. in the subject line): put the text at the top instead.
+      await call(cb => item.body.prependAsync(body + "<br>", { coercionType: Office.CoercionType.Html }, cb));
+      note += " Cursor was not in the body, so text was added at the top.";
+    }
+    say("Inserted. " + added + " recipient(s) added." + note + (left ? " " + left + " blank(s) left unfilled." : ""));
+  } catch (e) { say("Could not insert: " + e.message, true); }
+}
+</script>
+</body></html>
