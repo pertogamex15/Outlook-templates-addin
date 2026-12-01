@@ -8,23 +8,30 @@
   --field:#fff;--fieldline:#bbb;--bad:#b00020;--good:#107c10;--card:#f7f9fb;color-scheme:light}
 :root[data-theme=dark]{--bg:#1f1f1f;--fg:#f0f0f0;--muted:#aaa;--line:#3a3a3a;--hover:#2a3948;--link:#6cb8ff;--btn:#2b7fd0;
   --field:#2b2b2b;--fieldline:#6b6b6b;--bad:#ff8a80;--good:#6ccb5f;--card:#292929;color-scheme:dark}
+*{box-sizing:border-box}
 body{font:14px Segoe UI,Arial,sans-serif;margin:0;padding:10px;background:var(--bg);color:var(--fg)}
-input[type=text],textarea{width:100%;box-sizing:border-box;padding:6px;border:1px solid var(--fieldline);border-radius:4px;font:inherit;background:var(--field);color:var(--fg)}
+input[type=text],textarea{width:100%;padding:6px;border:1px solid var(--fieldline);border-radius:4px;font:inherit;background:var(--field);color:var(--fg)}
 textarea{min-height:70px;resize:vertical}
+button{font:inherit}
+select{font:inherit;padding:3px 6px;border:1px solid var(--fieldline);border-radius:4px;background:var(--field);color:var(--fg)}
 .chips{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:3px 10px;border:1px solid var(--link);border-radius:12px;background:transparent;color:var(--link);cursor:pointer;font:inherit;font-size:12px}
+.chip{padding:3px 10px;border:1px solid var(--link);border-radius:12px;background:transparent;color:var(--link);cursor:pointer;font-size:12px}
 .chip.on{background:var(--btn);border-color:var(--btn);color:#fff}
 .item{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
 .item:hover{background:var(--hover)}
 .item small{color:var(--muted);display:block}
-button.primary{background:var(--btn);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
+button.primary{background:var(--btn);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
 button.primary:disabled{opacity:.45;cursor:not-allowed}
-button.link{background:none;border:0;color:var(--link);cursor:pointer;padding:0;font:inherit}
+button.secondary{background:transparent;color:var(--link);border:1px solid var(--link);border-radius:4px;padding:7px 12px;cursor:pointer}
+button.secondary:disabled{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:0;color:var(--link);cursor:pointer;padding:0}
+button.danger{color:var(--bad)}
 label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px}
 h3{margin:12px 0 4px}
 h4{margin:16px 0 4px;font-size:13px}
 .hint{color:var(--muted);font-size:12px}
-.tools{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;align-items:center}
+.tools .sep{flex-basis:100%;height:0}
 #status{margin-top:10px;font-size:12px}
 .blist{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--card)}
 .row{display:flex;align-items:flex-start;gap:8px;margin:0;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:400;font-size:13px;cursor:pointer}
@@ -32,9 +39,9 @@ h4{margin:16px 0 4px;font-size:13px}
 .row input{margin-top:3px}
 .row small{display:block;color:var(--muted);font-size:11px}
 .seg{display:flex;border:1px solid var(--fieldline);border-radius:4px;overflow:hidden}
-.seg label{flex:1;margin:0;text-align:center;padding:6px 4px;font-weight:600;cursor:pointer}
+.seg label,.seg button{flex:1;margin:0;text-align:center;padding:6px 4px;font-weight:600;cursor:pointer;background:transparent;border:0;color:var(--fg);font-size:13px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){background:var(--btn);color:#fff}
+.seg label:has(input:checked),.seg button.on{background:var(--btn);color:#fff}
 .seg label:has(input:focus-visible){outline:2px solid var(--link);outline-offset:-2px}
 .checks{display:flex;gap:16px}
 .checks label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;font-size:14px}
@@ -42,30 +49,138 @@ h4{margin:16px 0 4px;font-size:13px}
 .review ul{margin:6px 0 0;padding-left:16px}
 .review .bad{color:var(--bad)}
 .add{color:var(--good)} .rem{color:var(--bad)}
+
+/* message editor */
+input.title{font-size:16px;font-weight:600;margin-top:8px}
+.rcpt{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
+.rl{width:30px;font-size:12px;font-weight:600;padding-top:7px;color:var(--muted)}
+.rc{flex:1;min-width:0;border:1px solid var(--fieldline);border-radius:4px;background:var(--field);padding:3px;display:flex;flex-wrap:wrap;gap:4px}
+.rc input[type=text]{flex:1;min-width:90px;width:auto;border:0;background:transparent;outline:none;padding:3px}
+.pill{display:inline-flex;align-items:center;gap:2px;background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:1px 2px 1px 8px;font-size:12px;max-width:100%}
+.pill button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 4px}
+.flabel{font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 3px}
+.ed{border:1px solid var(--fieldline);border-radius:4px;padding:8px;min-height:38px;outline:none;line-height:1.45}
+.ed:focus{border-color:var(--link)}
+#eSubject{background:var(--field);color:var(--fg)}
+.paper{background:#fff;color:#222;min-height:220px;max-height:420px;overflow:auto;font:14px/1.45 Calibri,Segoe UI,Arial,sans-serif}
+.blank{display:inline-block;margin:0 1px;vertical-align:baseline}
+.blank input[type=text]{width:auto;padding:0 4px;border:0;border-bottom:2px solid #d89b00;background:#fff3c4;color:#222;border-radius:2px;font:inherit;min-width:3ch}
+.tb{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.tb button{border:1px solid var(--fieldline);background:var(--field);color:var(--fg);border-radius:4px;padding:2px 9px;cursor:pointer}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--link);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.dirty{color:#c77700;font-size:12px}
+:root[data-theme=dark] .dirty{color:#ffb74d}
+
+/* directory */
+.dhead{display:flex;justify-content:space-between;align-items:baseline}
+.drow{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
+.drow:hover{background:var(--hover)}
+.drow b{display:block}
+.drow small{color:var(--muted)}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;margin:4px 0 8px}
 </style></head>
 <body>
+<datalist id="peopleList"></datalist>
+
+<!-- ============ template list ============ -->
 <div id="listView">
   <input type="text" id="q" placeholder="Search name, shortcut, tag…" autofocus>
   <div class="chips" id="chips"></div>
   <div id="items"></div>
   <p class="hint" id="count"></p>
   <div class="tools">
-    <button class="link" id="bulkBtn">Bulk To / Cc editor</button>
-    <button class="link" id="importBtn">Import templates (.json)</button>
-    <button class="link" id="exportBtn">Export templates (.json)</button>
+    <button class="primary" id="newBtn">+ New template</button>
+    <button class="secondary" id="dirBtn">Directory</button>
+    <button class="secondary" id="bulkBtn">Bulk To / Cc</button>
+  </div>
+  <div class="tools">
+    <button class="link" id="importBtn">Import templates</button>
+    <button class="link" id="exportBtn">Export templates</button>
     <button class="link" id="themeBtn">Theme: Auto</button>
   </div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
 
-<div id="fillView" hidden>
-  <button class="link" id="back">← All templates</button>
-  <h3 id="tTitle"></h3>
-  <div class="hint" id="tMeta"></div>
-  <div id="fields"></div>
-  <p><button class="primary" id="insertBtn">Insert into draft</button></p>
+<!-- ============ full message editor ============ -->
+<div id="editView" hidden>
+  <button class="link" id="eBack">← All templates</button>
+  <input type="text" id="eTitle" class="title" placeholder="Template name" aria-label="Template name">
+
+  <div class="rcpt" data-f="to"><span class="rl">To</span><div class="rc"><span class="pills"></span><input type="text" list="peopleList" placeholder="Add name or email" aria-label="Add To recipient"></div></div>
+  <div class="rcpt" data-f="cc"><span class="rl">Cc</span><div class="rc"><span class="pills"></span><input type="text" list="peopleList" placeholder="Add name or email" aria-label="Add Cc recipient"></div></div>
+  <div class="rcpt" data-f="bcc"><span class="rl">Bcc</span><div class="rc"><span class="pills"></span><input type="text" list="peopleList" placeholder="Add name or email" aria-label="Add Bcc recipient"></div></div>
+  <div class="hint" id="eTeamRow">Add a team to To: <select id="eTeam"></select></div>
+
+  <div class="flabel">Subject</div>
+  <div id="eSubject" class="ed" contenteditable="true" role="textbox" aria-label="Subject"></div>
+
+  <div class="flabel">Message</div>
+  <div class="tb" id="eTb">
+    <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+    <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+    <button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
+    <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
+    <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+    <button type="button" id="eAddBlank" title="Insert a blank to fill in">+ Blank</button>
+  </div>
+  <div id="eBody" class="ed paper" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message"></div>
+  <div class="hint">Yellow boxes are blanks: type in them to fill the message before inserting. They are not saved into the template.</div>
+
+  <details><summary>Template details (tags, shortcut)</summary>
+    <label for="eTags">Tags (comma separated)</label><input type="text" id="eTags">
+    <label for="eShort">Shortcut</label><input type="text" id="eShort">
+  </details>
+
+  <div class="actions">
+    <button class="primary" id="eInsert">Insert into draft</button>
+    <button class="secondary" id="eSave">Save template</button>
+    <button class="link" id="eRevert">Revert</button>
+  </div>
+  <div class="dirty" id="eDirty" hidden>Unsaved template changes</div>
 </div>
 
+<!-- ============ directory ============ -->
+<div id="dirView" hidden>
+  <button class="link" id="dBack">← All templates</button>
+  <div class="dhead"><h3>Directory</h3><span class="hint" id="dCount"></span></div>
+  <div class="hint">Every email in your templates, with a name you choose. Names show in the editor, the bulk tool and teams. The email stays the real address.</div>
+  <div class="seg" style="margin:10px 0">
+    <button type="button" id="dTabP" class="on">People</button>
+    <button type="button" id="dTabT">Teams</button>
+  </div>
+  <div id="dPeople">
+    <input type="text" id="dq" placeholder="Search a name or email…">
+    <div id="dList" style="margin-top:6px"></div>
+    <details><summary>+ Add a person</summary>
+      <label for="dnName">Name</label><input type="text" id="dnName">
+      <label for="dnEmail">Email</label><input type="text" id="dnEmail">
+      <p><button class="secondary" id="dnAdd">Add person</button></p>
+    </details>
+  </div>
+  <div id="dTeams" hidden>
+    <div id="dTeamList"></div>
+    <p><button class="secondary" id="dtNew">+ New team</button></p>
+    <div id="dtForm" class="dbox" hidden>
+      <label for="dtName">Team name</label><input type="text" id="dtName">
+      <label for="dtFind">Members</label><input type="text" id="dtFind" placeholder="Filter people…">
+      <div class="blist" id="dtMembers" style="margin-top:6px"></div>
+      <div class="actions">
+        <button class="primary" id="dtSave">Save team</button>
+        <button class="link" id="dtCancel">Cancel</button>
+        <button class="link danger" id="dtDelete" hidden>Delete team</button>
+      </div>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="link" id="dExport">Export directory</button>
+    <button class="link" id="dImport">Import directory</button>
+  </div>
+  <input type="file" id="dFile" accept=".json,application/json" hidden>
+</div>
+
+<!-- ============ bulk To / Cc ============ -->
 <div id="bulkView" hidden>
   <button class="link" id="bulkBack">← All templates</button>
   <h3>Bulk To / Cc editor</h3>
@@ -91,49 +206,49 @@ h4{margin:16px 0 4px;font-size:13px}
     <label><input type="checkbox" id="fCc">Cc</label>
   </div>
 
-  <h4>4. Email addresses</h4>
-  <textarea id="bAddrs" placeholder="name@example.org, other@example.org"></textarea>
-  <div class="hint">Separate with commas, semicolons, spaces or new lines.</div>
-  <div class="hint" style="margin-top:8px">Already used in your templates (click to add or remove from the box):</div>
+  <h4>4. People</h4>
+  <div class="hint">Click people or teams from your directory, or paste addresses below.</div>
   <div class="chips" id="bUsed"></div>
+  <textarea id="bAddrs" placeholder="name@example.org, other@example.org" aria-label="Email addresses"></textarea>
+  <div class="hint">Separate with commas, semicolons, spaces or new lines.</div>
 
   <h4>5. Review</h4>
   <div class="review" id="bReview"></div>
   <p><button class="primary" id="bApply" disabled>Apply reviewed changes</button>
      <button class="link" id="bUndo" style="margin-left:10px" hidden>Undo last bulk change</button></p>
 </div>
-<div id="status"></div>
+<div id="status" role="status"></div>
 
 <script>
-const KEY = "payrollTemplates.v1", BACKUP = "payrollTemplates.v1.backup", THEME = "payrollTemplates.theme";
+const KEY = "payrollTemplates.v1", BACKUP = "payrollTemplates.v1.backup", THEME = "payrollTemplates.theme",
+      DIRKEY = "payrollTemplates.directory.v1";
 const PH = /\*{4}|\*[A-Za-z][A-Za-z0-9 ]*\*/g;   // **** or *name*
+const PH1 = new RegExp(PH.source);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-let templates = [], meta = {}, tag = "All", cur = null, fields = [];
+let templates = [], meta = {}, tag = "All", cur = null;
+let dir = { people: {}, teams: [] };
+let ed = { to: [], cc: [], bcc: [], dirty: false, warned: false };
 let bulkSel = new Set();
 const $ = id => document.getElementById(id);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const call = fn => new Promise((ok, no) => fn(r =>
   r.status === Office.AsyncResultStatus.Succeeded ? ok(r.value) : no(new Error(r.error.message))));
-const text = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent;
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const say = (m, bad) => { const s = $("status"); s.textContent = m; s.style.color = bad ? "var(--bad)" : "var(--good)"; };
 const tid = t => t.id || t.title;
 const live = () => templates.filter(t => !t.archived);
 const low = s => String(s).toLowerCase();
-const VIEWS = ["listView", "fillView", "bulkView"];
-const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); say(""); };
+const VIEWS = ["listView", "editView", "dirView", "bulkView"];
+const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); say(""); window.scrollTo(0, 0); };
+const el = (tagName, cls, txt) => { const e = document.createElement(tagName); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
-/* ---------- theme ---------- */
+/* ============ theme ============ */
 let themeMode = "auto";
 function isDarkAuto() {
   try {
     const bg = Office.context.officeTheme && Office.context.officeTheme.bodyBackgroundColor;
     const m = bg && /^#?([0-9a-f]{6})$/i.exec(bg.trim());
-    if (m) {
-      const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-      return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
-    }
+    if (m) { const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 128; }
   } catch (e) {}
   return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
 }
@@ -143,18 +258,44 @@ function applyTheme() {
   $("themeBtn").textContent = "Theme: " + themeMode[0].toUpperCase() + themeMode.slice(1);
 }
 
-/* ---------- storage ---------- */
+/* ============ storage ============ */
 function load() {
   try {
     const o = JSON.parse(lsGet(KEY) || "[]");
-    if (Array.isArray(o)) { templates = o; meta = {}; }
-    else { templates = o.templates || []; meta = o.meta || {}; }
+    if (Array.isArray(o)) { templates = o; meta = {}; } else { templates = o.templates || []; meta = o.meta || {}; }
   } catch (e) { templates = []; meta = {}; }
+  try {
+    const d = JSON.parse(lsGet(DIRKEY) || "{}");
+    dir = { people: d.people || {}, teams: d.teams || [] };
+  } catch (e) { dir = { people: {}, teams: [] }; }
 }
-function save() {
-  if (!lsSet(KEY, JSON.stringify({ meta: meta, templates: templates }))) say("Could not save in this browser.", true);
+function save() { if (!lsSet(KEY, JSON.stringify({ meta: meta, templates: templates }))) say("Could not save in this browser.", true); }
+function saveDir() { if (!lsSet(DIRKEY, JSON.stringify(dir))) say("Could not save the directory.", true); }
+
+/* ============ directory data ============ */
+function defaultName(email) {
+  const local = String(email).split("@")[0].replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  return local.split(/[._\-\s]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || email;
+}
+const nameOf = email => { const p = dir.people[low(email)]; return p && p.name ? p.name : defaultName(email); };
+function allPeople() {
+  const m = new Map();
+  const add = e => { const k = low(e); if (!m.has(k)) m.set(k, { email: e, key: k, uses: 0 }); return m.get(k); };
+  Object.values(dir.people).forEach(p => add(p.email));
+  templates.forEach(t => {
+    const seen = new Set();
+    ["to", "cc", "bcc"].forEach(f => (t[f] || []).forEach(e => { const p = add(e); if (!seen.has(p.key) && !t.archived) { seen.add(p.key); p.uses++; } }));
+  });
+  const out = [...m.values()];
+  out.forEach(p => { p.name = nameOf(p.email); p.custom = !!(dir.people[p.key] && dir.people[p.key].name); });
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function refreshPeopleList() {
+  const dl = $("peopleList"); dl.textContent = "";
+  allPeople().forEach(p => { const o = document.createElement("option"); o.value = p.email; o.label = p.name; o.textContent = p.name; dl.appendChild(o); });
 }
 
+/* ============ boot ============ */
 Office.onReady(() => {
   themeMode = lsGet(THEME) || "auto";
   applyTheme();
@@ -166,13 +307,14 @@ Office.onReady(() => {
   };
   load();
   $("q").oninput = renderList;
-  $("q").onkeydown = e => { if (e.key === "Enter") { const f = filtered()[0]; if (f) openT(f); } };
+  $("q").onkeydown = e => { if (e.key === "Enter") { const f = filtered()[0]; if (f) openEditor(f); } };
   $("importBtn").onclick = () => $("file").click();
   $("file").onchange = importFile;
   $("exportBtn").onclick = exportFile;
-  $("back").onclick = () => show("listView");
-  $("insertBtn").onclick = insertT;
-  initBulk();
+  $("newBtn").onclick = () => openEditor({ id: "tpl-" + Date.now(), title: "", category: "", tags: [], shortcut: "", to: [], cc: [], bcc: [],
+    subject: "", bodyHtml: "<div><br></div>", variables: [], archived: false, isNew: true });
+  initEditor(); initDirectory(); initBulk();
+  refreshPeopleList();
   renderList();
 });
 
@@ -187,8 +329,8 @@ function importFile(e) {
       templates = arr.filter(t => t.title && t.bodyHtml);
       meta = {};
       if (!Array.isArray(d)) Object.keys(d).forEach(k => { if (k !== "templates") meta[k] = d[k]; });
-      save();
-      say("Imported " + live().length + " templates.");
+      save(); refreshPeopleList();
+      say("Imported " + live().length + " templates. Your directory was kept.");
       renderList();
     } catch (err) { say("Import failed: " + err.message, true); }
   };
@@ -196,18 +338,18 @@ function importFile(e) {
   e.target.value = "";
 }
 
+function download(name, obj) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 function exportFile() {
-  try {
-    const out = Object.assign({}, meta, { templates: templates });
-    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = "draft-mail-templates.json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    say("Exported " + templates.length + " templates.");
-  } catch (e) { say("Export failed: " + e.message, true); }
+  try { download("draft-mail-templates.json", Object.assign({}, meta, { templates: templates })); say("Exported " + templates.length + " templates."); }
+  catch (e) { say("Export failed: " + e.message, true); }
 }
 
+/* ============ template list ============ */
 function filtered() {
   const q = $("q").value.trim().toLowerCase();
   return live()
@@ -215,83 +357,209 @@ function filtered() {
       (!q || [t.title, t.shortcut, t.subject, (t.tags || []).join(" ")].join(" ").toLowerCase().includes(q)))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
-
 function renderList() {
   const tags = ["All", ...new Set(live().flatMap(t => t.tags || []))];
   const c = $("chips"); c.textContent = "";
   tags.forEach(g => {
-    const b = document.createElement("button");
-    b.className = "chip" + (g === tag ? " on" : ""); b.textContent = g;
+    const b = el("button", "chip" + (g === tag ? " on" : ""), g);
     b.onclick = () => { tag = g; renderList(); };
     c.appendChild(b);
   });
   const box = $("items"); box.textContent = "";
   const list = filtered();
   list.forEach(t => {
-    const d = document.createElement("div"); d.className = "item"; d.textContent = t.title;
-    if (t.shortcut) { const s = document.createElement("small"); s.textContent = "shortcut: " + t.shortcut; d.appendChild(s); }
-    d.onclick = () => openT(t);
+    const d = el("div", "item", t.title);
+    if (t.shortcut) d.appendChild(el("small", "", "shortcut: " + t.shortcut));
+    d.onclick = () => openEditor(t);
     box.appendChild(d);
   });
-  $("count").textContent = live().length
-    ? list.length + " of " + live().length + " templates"
-    : "No templates yet. Use Import below.";
+  $("count").textContent = live().length ? list.length + " of " + live().length + " templates" : "No templates yet. Use Import below.";
 }
 
-function openT(t) {
-  cur = t; fields = []; const seen = new Set(); let n = 0;
-  [t.subject || "", text(t.bodyHtml)].forEach(s => {
-    s.replace(PH, (m, off) => {
-      if (m === "****") {
-        n++;
-        const ctx = s.slice(Math.max(0, off - 30), off).replace(/\s+/g, " ").trim().slice(-22);
-        fields.push({ key: "b" + n, label: "Blank " + n + (ctx ? " (after “" + ctx + "”)" : "") });
-      } else {
-        const name = m.slice(1, -1).trim(), k = "n:" + name;
-        if (!seen.has(k)) { seen.add(k); fields.push({ key: k, label: name }); }
-      }
-      return m;
+/* ============ blanks (**** and *name*) inside editable text ============ */
+function blankEl(ph) {
+  const s = el("span", "blank"); s.contentEditable = "false"; s.dataset.ph = ph;
+  const name = ph === "****" ? "" : ph.slice(1, -1).trim();
+  const i = document.createElement("input"); i.type = "text";
+  i.placeholder = name || "…";
+  i.title = name ? "Fills every “" + name + "”" : "Blank: type here";
+  i.size = Math.max(3, i.placeholder.length);
+  i.oninput = () => {
+    i.size = Math.max(3, i.value.length || i.placeholder.length);
+    if (name) document.querySelectorAll(".blank").forEach(b => {
+      if (b !== s && b.dataset.ph === ph) { const x = b.querySelector("input"); x.value = i.value; x.size = i.size; }
+    });
+  };
+  s.appendChild(i);
+  return s;
+}
+function wrapBlanks(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    if (n.parentElement && n.parentElement.closest(".blank")) return;
+    const t = n.nodeValue; if (!PH1.test(t)) return;
+    const frag = document.createDocumentFragment(); let last = 0;
+    t.replace(PH, (m, off) => {
+      if (off > last) frag.appendChild(document.createTextNode(t.slice(last, off)));
+      frag.appendChild(blankEl(m)); last = off + m.length; return m;
+    });
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+function cleanHtml(html) {
+  const d = new DOMParser().parseFromString(html || "", "text/html");
+  d.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form").forEach(n => n.remove());
+  d.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => {
+    const nm = a.name.toLowerCase();
+    if (nm.indexOf("on") === 0 || ((nm === "href" || nm === "src") && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+  }));
+  return d.body.innerHTML;
+}
+/* mode "fill": blanks become what was typed (or stay as the placeholder if empty). mode "save": blanks become the placeholder. */
+function serialize(root, mode) {
+  const c = root.cloneNode(true), live1 = root.querySelectorAll(".blank"), cl = c.querySelectorAll(".blank");
+  let left = 0;
+  cl.forEach((b, i) => {
+    const v = live1[i].querySelector("input").value.trim();
+    if (mode === "fill" && !v) left++;
+    b.replaceWith(document.createTextNode(mode === "fill" && v ? v : b.dataset.ph));
+  });
+  return { node: c, left: left };
+}
+
+/* ============ full message editor ============ */
+let lastEd = null;
+function setDirty(v) { ed.dirty = v; ed.warned = false; $("eDirty").hidden = !v; }
+function initEditor() {
+  $("eBack").onclick = () => {
+    if (ed.dirty && !ed.warned) { ed.warned = true; say("You have unsaved template changes. Click Back again to discard them.", true); return; }
+    renderList(); show("listView");
+  };
+  const mark = e => { if (!(e.target.closest && e.target.closest(".blank"))) setDirty(true); };
+  ["eTitle", "eTags", "eShort"].forEach(id => $(id).addEventListener("input", () => setDirty(true)));
+  $("eSubject").addEventListener("input", mark);
+  $("eBody").addEventListener("input", mark);
+  $("eSubject").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
+  $("eSubject").onpaste = e => {
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
+    document.execCommand("insertText", false, t);
+  };
+  ["eSubject", "eBody"].forEach(id => $(id).addEventListener("focus", () => { lastEd = $(id); }));
+  document.querySelectorAll("#eTb [data-cmd]").forEach(b => {
+    b.onmousedown = e => e.preventDefault();
+    b.onclick = () => { $("eBody").focus(); document.execCommand(b.dataset.cmd, false, null); setDirty(true); };
+  });
+  $("eAddBlank").onmousedown = e => e.preventDefault();
+  $("eAddBlank").onclick = () => {
+    const target = lastEd || $("eBody");
+    const sel = window.getSelection();
+    const chip = blankEl("****");
+    if (sel.rangeCount && target.contains(sel.anchorNode)) {
+      const r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(chip);
+      r.setStartAfter(chip); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    } else target.appendChild(chip);
+    setDirty(true); chip.querySelector("input").focus();
+  };
+  document.querySelectorAll(".rcpt").forEach(row => {
+    const f = row.dataset.f, inp = row.querySelector("input");
+    const commit = () => { if (inp.value.trim()) { addRecipients(f, inp.value); inp.value = ""; } };
+    inp.onkeydown = e => { if (e.key === "Enter" || e.key === "," || e.key === ";") { e.preventDefault(); commit(); } };
+    inp.onchange = commit;
+  });
+  $("eTeam").onchange = () => {
+    const t = dir.teams.find(x => x.id === $("eTeam").value);
+    if (t) { t.members.forEach(m => addEmail("to", m)); renderPills(); setDirty(true); }
+    $("eTeam").value = "";
+  };
+  $("eInsert").onclick = insertT;
+  $("eSave").onclick = saveTemplate;
+  $("eRevert").onclick = () => { if (cur) { openEditor(cur); say("Reverted to the saved template."); } };
+}
+
+function addEmail(f, email) { if (!ed[f].some(x => low(x) === low(email))) ed[f].push(email); }
+function addRecipients(f, raw) {
+  const bad = [];
+  raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(tok => {
+    const t = tok.replace(/^.*<([^>]+)>.*$/, "$1");
+    if (EMAIL.test(t)) { addEmail(f, t); return; }
+    const people = allPeople();
+    const sq = s => low(s).replace(/\s+/g, "");
+    const exact = people.filter(p => sq(p.name) === sq(tok));
+    const starts = people.filter(p => sq(p.name).indexOf(sq(tok)) === 0);
+    const hit = exact.length === 1 ? exact[0] : (starts.length === 1 ? starts[0] : null);
+    if (hit) addEmail(f, hit.email); else bad.push(tok);
+  });
+  renderPills(); setDirty(true);
+  if (bad.length) say("Not found in your directory: " + bad.join(", ") + ". Type a full email address.", true); else say("");
+}
+function renderPills() {
+  document.querySelectorAll(".rcpt").forEach(row => {
+    const f = row.dataset.f, box = row.querySelector(".pills"); box.textContent = "";
+    ed[f].forEach(email => {
+      const p = el("span", "pill", nameOf(email)); p.title = email;
+      const x = el("button", "", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove " + nameOf(email));
+      x.onclick = () => { ed[f] = ed[f].filter(e => e !== email); renderPills(); setDirty(true); };
+      p.appendChild(x); box.appendChild(p);
     });
   });
-  const f = $("fields"); f.textContent = "";
-  fields.forEach(x => {
-    const l = document.createElement("label"); l.textContent = x.label;
-    const i = document.createElement("input"); i.type = "text"; x.input = i;
-    f.appendChild(l); f.appendChild(i);
-  });
-  if (!fields.length) f.innerHTML = '<p class="hint">No blanks to fill in.</p>';
-  $("tTitle").textContent = t.title;
-  const j = a => (Array.isArray(a) ? a : []).join(", ");
-  $("tMeta").textContent = [t.to && t.to.length ? "To: " + j(t.to) : "", t.cc && t.cc.length ? "Cc: " + j(t.cc) : ""].filter(Boolean).join("  |  ");
-  show("fillView");
-  if (fields.length) fields[0].input.focus();
+}
+function fillTeamSelect() {
+  const s = $("eTeam"); s.textContent = "";
+  s.appendChild(new Option("Choose…", ""));
+  dir.teams.forEach(t => s.appendChild(new Option(t.name + " (" + t.members.length + ")", t.id)));
+  $("eTeamRow").hidden = !dir.teams.length;
+}
+
+function openEditor(t) {
+  cur = t;
+  ed = { to: (t.to || []).slice(), cc: (t.cc || []).slice(), bcc: (t.bcc || []).slice(), dirty: false, warned: false };
+  $("eTitle").value = t.title || "";
+  $("eTags").value = (t.tags || []).join(", ");
+  $("eShort").value = t.shortcut || "";
+  $("eSubject").textContent = t.subject || ""; wrapBlanks($("eSubject"));
+  $("eBody").innerHTML = cleanHtml(t.bodyHtml); wrapBlanks($("eBody"));
+  refreshPeopleList(); fillTeamSelect(); renderPills();
+  show("editView"); setDirty(false);
+  const first = document.querySelector("#eBody .blank input, #eSubject .blank input");
+  if (first) first.focus(); else if (t.isNew) $("eTitle").focus();
+}
+
+function saveTemplate() {
+  const title = $("eTitle").value.trim();
+  if (!title) { say("Give the template a name first.", true); $("eTitle").focus(); return; }
+  const subj = serialize($("eSubject"), "save").node.textContent.replace(/\s+/g, " ").trim();
+  const body = serialize($("eBody"), "save").node.innerHTML;
+  cur.title = title; cur.subject = subj; cur.bodyHtml = body;
+  cur.to = ed.to.slice(); cur.cc = ed.cc.slice(); cur.bcc = ed.bcc.slice();
+  cur.tags = $("eTags").value.split(",").map(s => s.trim()).filter(Boolean);
+  cur.shortcut = $("eShort").value.trim();
+  cur.updatedAt = new Date().toISOString();
+  if (cur.isNew) { delete cur.isNew; templates.push(cur); }
+  lsSet(BACKUP + ".edit", JSON.stringify({ meta: meta, templates: templates }));
+  save(); setDirty(false); refreshPeopleList();
+  say("Template saved on this device. Use Export to back it up.");
 }
 
 async function insertT() {
   const item = Office.context.mailbox.item;
   if (!item || typeof item.subject === "string") { say("Open a new message or reply first, then insert.", true); return; }
   try {
-    let i = 0, left = 0;
-    const val = m => {
-      const k = m === "****" ? "b" + (++i) : "n:" + m.slice(1, -1).trim();
-      const x = fields.find(f => f.key === k);
-      const v = x ? x.input.value.trim() : "";
-      if (!v) left++;
-      return v;
-    };
-    const subj = (cur.subject || "").replace(PH, m => val(m) || m);
-    const body = cur.bodyHtml.replace(PH, m => { const v = val(m); return v ? esc(v) : m; });
+    const sub = serialize($("eSubject"), "fill"), bod = serialize($("eBody"), "fill");
+    const subj = sub.node.textContent.replace(/\s+/g, " ").trim();
+    const body = bod.node.innerHTML;
+    const left = sub.left + bod.left;
 
     const me = (Office.context.mailbox.userProfile.emailAddress || "").toLowerCase();
     const skipMe = !cur.recipientPolicy || cur.recipientPolicy.excludeCurrentIdentity;
-    const addrs = a => (Array.isArray(a) ? a : String(a || "").split(/[;,]/))
-      .map(x => typeof x === "string" ? x.trim() : (x.emailAddress || x.address || ""))
-      .filter(x => x && !(skipMe && x.toLowerCase() === me));
+    const addrs = a => a.filter(x => x && !(skipMe && x.toLowerCase() === me));
 
     let added = 0;
-    for (const [k, src] of [["to", cur.to], ["cc", cur.cc], ["bcc", cur.bcc]]) {
+    for (const k of ["to", "cc", "bcc"]) {
       const have = (await call(cb => item[k].getAsync(cb))).map(r => r.emailAddress.toLowerCase());
-      const add = [...new Set(addrs(src))].filter(a => !have.includes(a.toLowerCase()));
+      const add = [...new Set(addrs(ed[k]))].filter(a => !have.includes(a.toLowerCase()));
       if (add.length) { await call(cb => item[k].addAsync(add, cb)); added += add.length; }
     }
 
@@ -312,50 +580,146 @@ async function insertT() {
   } catch (e) { say("Could not insert: " + e.message, true); }
 }
 
-/* ---------- bulk To / Cc editor ---------- */
-const HINTS = {
-  add: "Adds the addresses to each selected template. Addresses already there are skipped.",
-  replace: "Replaces the whole list with the addresses below.",
-  remove: "Removes the addresses below from each selected template."
-};
+/* ============ directory (people + teams) ============ */
+let dirTab = "people", dirOpen = null, teamEdit = null;
+function initDirectory() {
+  $("dirBtn").onclick = () => { dirOpen = null; teamEdit = null; setTab("people"); renderDir(); show("dirView"); };
+  $("dBack").onclick = () => { renderList(); refreshPeopleList(); show("listView"); };
+  $("dTabP").onclick = () => setTab("people");
+  $("dTabT").onclick = () => setTab("teams");
+  $("dq").oninput = renderDir;
+  $("dnAdd").onclick = () => {
+    const email = $("dnEmail").value.trim(), name = $("dnName").value.trim();
+    if (!EMAIL.test(email)) { say("Enter a valid email address.", true); return; }
+    dir.people[low(email)] = { email: email, name: name }; saveDir();
+    $("dnEmail").value = ""; $("dnName").value = ""; renderDir(); say("Added " + (name || email) + ".");
+  };
+  $("dtNew").onclick = () => openTeamForm({ id: "team-" + Date.now(), name: "", members: [], isNew: true });
+  $("dtFind").oninput = renderTeamMembers;
+  $("dtCancel").onclick = () => { teamEdit = null; $("dtForm").hidden = true; };
+  $("dtSave").onclick = () => {
+    const name = $("dtName").value.trim();
+    if (!name) { say("Give the team a name.", true); return; }
+    teamEdit.name = name;
+    if (teamEdit.isNew) { delete teamEdit.isNew; dir.teams.push(teamEdit); }
+    else dir.teams = dir.teams.map(t => t.id === teamEdit.id ? teamEdit : t);
+    saveDir(); teamEdit = null; $("dtForm").hidden = true; renderDir(); say("Team saved.");
+  };
+  $("dtDelete").onclick = () => {
+    dir.teams = dir.teams.filter(t => t.id !== teamEdit.id); saveDir();
+    teamEdit = null; $("dtForm").hidden = true; renderDir(); say("Team deleted.");
+  };
+  $("dExport").onclick = () => { download("payroll-directory.json", dir); say("Exported the directory."); };
+  $("dImport").onclick = () => $("dFile").click();
+  $("dFile").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(String(r.result).replace(/^﻿/, ""));
+        if (!d || typeof d.people !== "object" || !Array.isArray(d.teams)) throw new Error("This is not a directory file");
+        dir = { people: d.people, teams: d.teams }; saveDir(); renderDir(); say("Directory imported.");
+      } catch (err) { say("Import failed: " + err.message, true); }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+}
+function setTab(t) {
+  dirTab = t;
+  $("dTabP").classList.toggle("on", t === "people"); $("dTabT").classList.toggle("on", t === "teams");
+  $("dPeople").hidden = t !== "people"; $("dTeams").hidden = t !== "teams"; say("");
+}
+function renderDir() {
+  const people = allPeople();
+  $("dCount").textContent = people.length + " people · " + dir.teams.length + " team" + (dir.teams.length === 1 ? "" : "s");
+  const q = $("dq").value.trim().toLowerCase(), box = $("dList"); box.textContent = "";
+  people.filter(p => !q || (p.name + " " + p.email).toLowerCase().includes(q)).forEach(p => {
+    const row = el("div", "drow"); row.appendChild(el("b", "", p.name));
+    row.appendChild(el("small", "", p.email + (p.uses ? "  ·  in " + p.uses + " template" + (p.uses === 1 ? "" : "s") : "")));
+    row.onclick = () => { dirOpen = dirOpen === p.key ? null : p.key; renderDir(); };
+    box.appendChild(row);
+    if (dirOpen === p.key) {
+      const d = el("div", "dbox");
+      const l = el("label", "", "Display name"); l.htmlFor = "dnEdit"; d.appendChild(l);
+      const i = document.createElement("input"); i.type = "text"; i.id = "dnEdit"; i.value = p.name; d.appendChild(i);
+      d.appendChild(el("div", "hint", "Only changes how this person appears here. Their email stays the real address."));
+      const a = el("div", "actions");
+      const s = el("button", "primary", "Save name");
+      s.onclick = () => {
+        const v = i.value.trim();
+        if (!v || v === defaultName(p.email)) delete dir.people[p.key]; else dir.people[p.key] = { email: p.email, name: v };
+        saveDir(); say("Saved."); renderDir();
+      };
+      const r = el("button", "link", "Reset to default");
+      r.onclick = () => { delete dir.people[p.key]; saveDir(); say("Name reset."); renderDir(); };
+      a.appendChild(s); a.appendChild(r); d.appendChild(a); box.appendChild(d);
+      i.focus();
+    }
+  });
+  if (!box.children.length) box.appendChild(el("div", "hint", "No people match."));
+  const tl = $("dTeamList"); tl.textContent = "";
+  dir.teams.forEach(t => {
+    const row = el("div", "drow"); row.appendChild(el("b", "", t.name));
+    row.appendChild(el("small", "", t.members.map(nameOf).join(", ") || "No members"));
+    row.onclick = () => openTeamForm(JSON.parse(JSON.stringify(t)));
+    tl.appendChild(row);
+  });
+  if (!dir.teams.length) tl.appendChild(el("div", "hint", "No teams yet. A team is a saved group you can add to To in one click."));
+}
+function openTeamForm(t) {
+  teamEdit = t; $("dtName").value = t.name; $("dtFind").value = "";
+  $("dtDelete").hidden = !!t.isNew; $("dtForm").hidden = false; renderTeamMembers(); $("dtName").focus();
+}
+function renderTeamMembers() {
+  const q = $("dtFind").value.trim().toLowerCase(), box = $("dtMembers"); box.textContent = "";
+  allPeople().filter(p => !q || (p.name + " " + p.email).toLowerCase().includes(q)).forEach(p => {
+    const row = el("label", "row"), cb = document.createElement("input"); cb.type = "checkbox";
+    cb.checked = teamEdit.members.some(m => low(m) === p.key);
+    cb.onchange = () => {
+      teamEdit.members = teamEdit.members.filter(m => low(m) !== p.key);
+      if (cb.checked) teamEdit.members.push(p.email);
+    };
+    const s = el("span", "", p.name); s.appendChild(el("small", "", p.email));
+    row.appendChild(cb); row.appendChild(s); box.appendChild(row);
+  });
+}
 
+/* ============ bulk To / Cc editor ============ */
+const HINTS = {
+  add: "Adds the people to each selected template. Anyone already there is skipped.",
+  replace: "Replaces the whole list with the people below.",
+  remove: "Removes the people below from each selected template."
+};
 function initBulk() {
   $("bulkBtn").onclick = () => { bulkSel = new Set(); $("bq").value = ""; $("bAddrs").value = ""; renderBulk(); show("bulkView"); };
   $("bulkBack").onclick = () => { renderList(); show("listView"); };
   $("bq").oninput = renderBulkList;
   $("bAll").onclick = () => { bulkShown().forEach(t => bulkSel.add(tid(t))); renderBulkList(); renderReview(); };
   $("bNone").onclick = () => { bulkSel.clear(); renderBulkList(); renderReview(); };
-  $("bAddrs").oninput = () => { renderUsed(); renderReview(); };
+  $("bAddrs").oninput = () => { renderPicker(); renderReview(); };
   document.querySelectorAll("input[name=bop]").forEach(r => r.onchange = renderReview);
   $("fTo").onchange = $("fCc").onchange = renderReview;
   $("bApply").onclick = applyBulk;
   $("bUndo").onclick = undoBulk;
 }
-
 function bulkShown() {
   const q = $("bq").value.trim().toLowerCase();
   return live().filter(t => !q || [t.title, t.shortcut, (t.tags || []).join(" ")].join(" ").toLowerCase().includes(q))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
-
-function renderBulk() { renderBulkList(); renderUsed(); renderReview(); $("bUndo").hidden = !lsGet(BACKUP); }
-
+function renderBulk() { renderBulkList(); renderPicker(); renderReview(); $("bUndo").hidden = !lsGet(BACKUP); }
 function renderBulkList() {
   const box = $("bList"); box.textContent = "";
   const list = bulkShown();
-  if (!list.length) { box.innerHTML = '<div class="row hint">No templates match.</div>'; }
+  if (!list.length) box.appendChild(el("div", "row hint", "No templates match."));
   list.forEach(t => {
-    const row = document.createElement("label"); row.className = "row";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = bulkSel.has(tid(t));
+    const row = el("label", "row"), cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = bulkSel.has(tid(t));
     cb.onchange = () => { cb.checked ? bulkSel.add(tid(t)) : bulkSel.delete(tid(t)); renderReview(); };
-    const span = document.createElement("span"); span.textContent = t.title;
-    const sm = document.createElement("small");
-    sm.textContent = "To: " + ((t.to || []).length) + "  Cc: " + ((t.cc || []).length);
-    span.appendChild(sm);
+    const span = el("span", "", t.title);
+    span.appendChild(el("small", "", "To: " + (t.to || []).length + "  Cc: " + (t.cc || []).length));
     row.appendChild(cb); row.appendChild(span); box.appendChild(row);
   });
 }
-
 function parseAddrs(s) {
   const seen = new Set(), ok = [], bad = [];
   s.split(/[\s,;]+/).map(x => x.replace(/^[<"']+|[>"']+$/g, "")).filter(Boolean).forEach(x => {
@@ -364,30 +728,33 @@ function parseAddrs(s) {
   });
   return { ok: ok, bad: bad };
 }
-
-function renderUsed() {
-  const counts = {};
-  live().forEach(t => ["to", "cc"].forEach(f => (t[f] || []).forEach(a => {
-    const k = low(a); counts[k] = counts[k] || { a: a, n: 0 }; counts[k].n++;
-  })));
-  const typed = new Set(parseAddrs($("bAddrs").value).ok.map(low));
+function writeAddrs(list, bad) { $("bAddrs").value = list.concat(bad).join(", "); renderPicker(); renderReview(); }
+function renderPicker() {
+  const p = parseAddrs($("bAddrs").value), typed = new Set(p.ok.map(low));
   const box = $("bUsed"); box.textContent = "";
-  Object.values(counts).sort((x, y) => y.n - x.n || x.a.localeCompare(y.a)).forEach(c => {
-    const b = document.createElement("button");
-    b.className = "chip" + (typed.has(low(c.a)) ? " on" : "");
-    b.textContent = c.a + " (" + c.n + ")";
+  allPeople().forEach(x => {
+    const b = el("button", "chip" + (typed.has(x.key) ? " on" : ""), x.name + (x.uses ? " (" + x.uses + ")" : ""));
+    b.type = "button"; b.title = x.email;
     b.onclick = () => {
-      const p = parseAddrs($("bAddrs").value);
-      const keep = p.ok.filter(x => low(x) !== low(c.a));
-      if (keep.length === p.ok.length) keep.push(c.a);
-      $("bAddrs").value = keep.concat(p.bad).join(", ");
-      renderUsed(); renderReview();
+      const q = parseAddrs($("bAddrs").value), keep = q.ok.filter(e => low(e) !== x.key);
+      if (keep.length === q.ok.length) keep.push(x.email);
+      writeAddrs(keep, q.bad);
     };
     box.appendChild(b);
   });
-  if (!box.children.length) box.innerHTML = '<span class="hint">None yet.</span>';
+  dir.teams.forEach(t => {
+    const all = t.members.length && t.members.every(m => typed.has(low(m)));
+    const b = el("button", "chip" + (all ? " on" : ""), "Team: " + t.name); b.type = "button";
+    b.onclick = () => {
+      const q = parseAddrs($("bAddrs").value);
+      let keep = q.ok.filter(e => !t.members.some(m => low(m) === low(e)));
+      if (!all) keep = keep.concat(t.members);
+      writeAddrs(keep, q.bad);
+    };
+    box.appendChild(b);
+  });
+  if (!box.children.length) box.appendChild(el("span", "hint", "No people yet."));
 }
-
 function bulkPlan() {
   const op = document.querySelector("input[name=bop]:checked").value;
   const fs = [$("fTo").checked ? "to" : null, $("fCc").checked ? "cc" : null].filter(Boolean);
@@ -407,16 +774,15 @@ function bulkPlan() {
   return { op: op, fs: fs, p: p, sel: sel, changes: changes,
     valid: sel.length > 0 && fs.length > 0 && p.ok.length > 0 && !p.bad.length && changes.length > 0 };
 }
-
 function renderReview() {
   $("bSelCount").textContent = bulkSel.size + " selected";
   const plan = bulkPlan();
   $("bopHint").textContent = HINTS[plan.op];
   const box = $("bReview"); box.textContent = "";
-  const line = (t, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; box.appendChild(d); };
+  const line = (t, cls) => box.appendChild(el("div", cls || "", t));
   if (!plan.sel.length) line("Select at least one template.");
   else if (!plan.fs.length) line("Choose To and/or Cc.");
-  else if (!plan.p.ok.length && !plan.p.bad.length) line("Enter at least one email address.");
+  else if (!plan.p.ok.length && !plan.p.bad.length) line("Choose at least one person.");
   if (plan.p.bad.length) line("Not valid email addresses: " + plan.p.bad.join(", "), "bad");
   if (plan.sel.length && plan.fs.length && plan.p.ok.length && !plan.p.bad.length) {
     if (!plan.changes.length) line("No changes needed. Every selected template already matches.");
@@ -427,8 +793,8 @@ function renderReview() {
       plan.changes.slice(0, 60).forEach(c => {
         const li = document.createElement("li");
         li.appendChild(document.createTextNode(c.t.title + " — " + (c.f === "to" ? "To" : "Cc") + ": "));
-        c.added.forEach(a => { const s = document.createElement("span"); s.className = "add"; s.textContent = "+" + a + " "; li.appendChild(s); });
-        c.removed.forEach(a => { const s = document.createElement("span"); s.className = "rem"; s.textContent = "−" + a + " "; li.appendChild(s); });
+        c.added.forEach(a => li.appendChild(el("span", "add", "+" + nameOf(a) + " ")));
+        c.removed.forEach(a => li.appendChild(el("span", "rem", "−" + nameOf(a) + " ")));
         ul.appendChild(li);
       });
       box.appendChild(ul);
@@ -437,28 +803,21 @@ function renderReview() {
   }
   $("bApply").disabled = !plan.valid;
 }
-
 function applyBulk() {
-  const plan = bulkPlan();
-  if (!plan.valid) return;
+  const plan = bulkPlan(); if (!plan.valid) return;
   lsSet(BACKUP, JSON.stringify({ meta: meta, templates: templates }));
   plan.changes.forEach(c => { c.t[c.f] = c.next; });
-  save();
+  save(); refreshPeopleList();
   const n = new Set(plan.changes.map(c => tid(c.t))).size;
-  bulkSel.clear();
-  renderBulk();
+  bulkSel.clear(); renderBulk();
   say("Updated " + n + " template(s). Saved on this device; use Export to back up.");
 }
-
 function undoBulk() {
   try {
-    const o = JSON.parse(lsGet(BACKUP) || "null");
-    if (!o) return;
-    templates = o.templates; meta = o.meta || {};
-    save();
+    const o = JSON.parse(lsGet(BACKUP) || "null"); if (!o) return;
+    templates = o.templates; meta = o.meta || {}; save(); refreshPeopleList();
     try { localStorage.removeItem(BACKUP); } catch (e) {}
-    bulkSel.clear(); renderBulk();
-    say("Last bulk change undone.");
+    bulkSel.clear(); renderBulk(); say("Last bulk change undone.");
   } catch (e) { say("Could not undo: " + e.message, true); }
 }
 </script>
